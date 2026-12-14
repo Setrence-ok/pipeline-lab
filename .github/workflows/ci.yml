@@ -26,7 +26,7 @@ jobs:
       - name: Build image
         run: |
           docker build --build-arg APP_VERSION=${{ github.sha }} \
-            -t ghcr.io/Setrence-ok/pipeline-lab:${{ github.sha }} app
+            -t ghcr.io/setrence-ok/pipeline-lab:${{ github.sha }} app
 
       - run: pip install -r app/requirements-dev.txt
 
