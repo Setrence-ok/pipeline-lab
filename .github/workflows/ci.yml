@@ -22,6 +22,10 @@ jobs:
 
       - run: pip install -r app/requirements-dev.txt
 
+      - run: ruff check app
+
+      - run: pytest app/tests -v
+
   docker:
     needs: lint-test
     runs-on: ubuntu-latest
@@ -50,12 +54,6 @@ jobs:
           image-ref: ghcr.io/setrence-ok/pipeline-lab:${{ github.sha }}
           severity: CRITICAL
           exit-code: "1"
-
-      - run: pip install -r app/requirements-dev.txt
-
-      - run: ruff check app
-
-      - run: pytest app/tests -v
 
       - name: Login to GHCR
         uses: docker/login-action@v3
