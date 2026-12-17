@@ -12,7 +12,7 @@ permissions:
   packages: write
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/demo-app
+  IMAGE: ghcr.io/setrence-ok/demo-app
 
 jobs:
   lint-test:
