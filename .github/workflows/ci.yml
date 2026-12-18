@@ -97,10 +97,10 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Pull image
-        run: docker pull ghcr.io/setrence-ok/pipeline-lab:${{ github.sha }}
+        run: docker pull ghcr.io/setrence-ok/pipeline-lab:latest
 
       - name: Run container
-        run: docker run -d --name smoke-app -p 8000:8000 ghcr.io/setrence-ok/pipeline-lab:${{ github.sha }}
+        run: docker run -d --name smoke-app -p 8000:8000 ghcr.io/setrence-ok/pipeline-lab:latest
 
       - name: Smoke test /health
         run: |
