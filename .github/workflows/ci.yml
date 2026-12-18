@@ -82,3 +82,40 @@ jobs:
           build-args: APP_VERSION=${{ github.ref_name }}
           tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=gha
+
+  smoke:
+    needs: docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull image
+        run: docker pull ghcr.io/setrence-ok/pipeline-lab:${{ github.sha }}
+
+      - name: Run container
+        run: docker run -d --name smoke-app -p 8000:8000 ghcr.io/setrence-ok/pipeline-lab:${{ github.sha }}
+
+      - name: Smoke test /health
+        run: |
+          echo "Waiting for app..."
+          for i in {1..10}; do
+            if curl -sf http://localhost:8000/health; then
+              echo ""
+              echo "Health OK"
+              break
+            fi
+            echo "Attempt $i failed, retrying in 2s..."
+            sleep 2
+          done
+
+          echo "Checking root version..."
+          ROOT_RESPONSE=$(curl -sf http://localhost:8000/)
+          echo "$ROOT_RESPONSE"
+          echo "$ROOT_RESPONSE" | grep -q "${{ github.sha }}"
