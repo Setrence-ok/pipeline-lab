@@ -104,18 +104,19 @@ jobs:
 
       - name: Smoke test /health
         run: |
-          echo "Waiting for app..."
+          ok=0
           for i in {1..10}; do
             if curl -sf http://localhost:8000/health; then
-              echo ""
-              echo "Health OK"
+              ok=1
               break
             fi
-            echo "Attempt $i failed, retrying in 2s..."
             sleep 2
           done
 
-          echo "Checking root version..."
+          if [ "$ok" -ne 1 ]; then
+            exit 1
+          fi
+
           ROOT_RESPONSE=$(curl -sf http://localhost:8000/)
           echo "$ROOT_RESPONSE"
           echo "$ROOT_RESPONSE" | grep -q "${{ github.ref_name }}"
